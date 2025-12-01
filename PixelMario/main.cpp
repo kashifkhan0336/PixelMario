@@ -1,3 +1,9 @@
+/* TODOS
+* Different colored triangles(later)
+* EBO(now)
+* Wireframe mode(next)
+*/
+
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
@@ -44,19 +50,25 @@ int main() {
 	unsigned int VBO;
 	//define Vertex array object
 	unsigned int VAO;
+	//define Element buffer objec
+	unsigned int EBO;
 	//triangle coordinates on NDC plane
 	float vertices[] = {
 		//x,y,z
 		//NDC coordinates
 		//first triangle
-		-0.5, 0.5, 0.0,
-		-0.5,-0.5, 0.0,
-		0.5,-0.5,0.0,
+		-0.5, 0.5, 0.0, //b
+		-0.5,-0.5, 0.0, //a
+		0.5,-0.5,0.0, //c
 
 		//second triangle
-		0.5,0.5,0.0,
-		-0.5,0.5,0.0,
-		0.5,-0.5,0.0
+		0.5,0.5,0.0, //d
+		//-0.5,0.5,0.0, //b
+		//0.5,-0.5,0.0 //c
+	};
+	unsigned int indices[] = {
+		1, 0, 2,
+		0, 2, 3
 	};
 	glfwInit();
 
@@ -82,12 +94,14 @@ int main() {
 	glBindVertexArray(VAO);
 
 
-
+	glGenBuffers(1, &EBO);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
 	//generate buffer id for vbo
 	glGenBuffers(1, &VBO);
 
-	
+
 	//vbo buffer type is GL_ARRAY_BUFFER
 	//bind vbo to GL_ARRAY_BUFFER using glBindBuffer
 	glBindBuffer(
@@ -105,9 +119,9 @@ int main() {
 	*/
 	//after glBufferData the gpu now has it's own fast copy of vertices
 	glBufferData(
-		GL_ARRAY_BUFFER, 
-		sizeof(vertices), 
-		vertices, 
+		GL_ARRAY_BUFFER,
+		sizeof(vertices),
+		vertices,
 		GL_STATIC_DRAW
 	);
 
@@ -186,7 +200,7 @@ int main() {
 	//glUseProgram is the one for the job
 	glUseProgram(shaderProgram);
 	/*
-	* Every shader and rendering call after glUseProgram will now use this program object 
+	* Every shader and rendering call after glUseProgram will now use this program object
 	* (and thus the shaders).
 	* another thing now we linked the shaders to program object we can safetly delete them
 	* with glDeleteShader
@@ -225,7 +239,7 @@ int main() {
 	/*
 	* now opengl understands like this
 	* each stride is 12 bytes remember
-	* bytes 0-11  -> vertex 1 position -> send to location 0 -> becomes aPos 
+	* bytes 0-11  -> vertex 1 position -> send to location 0 -> becomes aPos
 	* bytes 12-23 -> vertex 2 position -> send to location 0 -> becomes aPos
 	* bytes 24-35 -> vertex 3 position -> send to location 0 -> becomes aPos
 	*/
@@ -241,8 +255,8 @@ int main() {
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		glUseProgram(shaderProgram);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(VAO);
-		glDrawArrays(GL_TRIANGLES, 0, 6);
 		//isko ase he chalne do ye adha samjh aya hai abhi
 		glfwSwapBuffers(window);
 		glfwPollEvents();
