@@ -245,7 +245,8 @@ int main() {
 	*/
 	//it's just here for some unknown reason 
 	glEnableVertexAttribArray(0);
-
+	//Wireframe mode, this happened at rasterization stage.
+	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 	while (!glfwWindowShouldClose(window))
 	{
 		//idhar input wala bhaijan
