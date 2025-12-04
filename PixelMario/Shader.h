@@ -13,6 +13,7 @@ enum class CompileType
 };
 class Shader {
 public:
+	unsigned int shaderProgram;
 	Shader(const char* vertexPath, const char* fragmentPath) {
 		std::ifstream vShaderFile, fShaderFile;
 		std::string vShaderCode, fShaderCode;
@@ -79,7 +80,7 @@ private:
 	const char* fragmentShaderParsed;
 	unsigned int vertexShader;
 	unsigned int fragmentShader;
-	unsigned int shaderProgram;
+	
 	void checkCompileErrors(unsigned int object, CompileType type) const {
 		if (type != CompileType::PROGRAM) {
 			//we need to check if the compilation was successfull or not

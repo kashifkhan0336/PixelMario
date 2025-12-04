@@ -1,6 +1,6 @@
-/* TODOS
-* Different colored triangles(next)
-* Shipping Shader files?? (now)
+/* TODOS4 V
+* Different colored triangles(done)
+* Shipping Shader files?? (later)
 * Refactoring main.cpp(done)
 * EBO(done)
 * Wireframe mode(done)
@@ -11,29 +11,9 @@
 #include "Shader.h"
 #include <iostream>
 
-//fragment shader source
-//const char* fragmentShaderSource = "#version 330 core\n"
-//"out vec4 FragColor;\n"
-//"void main()\n"
-//"{\n"
-//"	FragColor = vec4(1.0f,0.5f,0.2f,1.0f);\n"                             
-//"}\0";
 
-
-
-//now we need to compile this shader dynamically at runtime
-//let's create a shader object first
-
-
-void framebuffer_size_callback(GLFWwindow* window, int width, int height)
-{
-	glViewport(0, 0, width, height);
-}
-void processInput(GLFWwindow* window) {
-	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-		glfwSetWindowShouldClose(window, true);
-	}
-}
+void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+void processInput(GLFWwindow* window);
 int main() {
 	
 	int totalAttributes;
@@ -53,17 +33,23 @@ int main() {
 	//triangle coordinates on NDC plane
 	float vertices[] = {
 		//x,y,z
-		//NDC coordinates
+		 	//NDC coordinates
 		//first triangle
 		-0.5, 0.5, 0.0, //b
 		-0.5,-0.5, 0.0, //a
 		0.5,-0.5,0.0, //c
 
-		//second triangle
+	//	//second triangle
 		0.5,0.5,0.0, //d
-		//-0.5,0.5,0.0, //b
-		//0.5,-0.5,0.0 //c
+		-0.5,0.5,0.0, //b
+		0.5,-0.5,0.0 //c
 	};
+	//float vertices[] = {
+	//	//position        //colors
+	//	-0.5, 0.5, 0.0,   1.0f, 0.0, 0.0,
+	//	-0.5, -0.5, 0.0,  0.0f, 1.0, 0.0,
+	//	0.5, -0.5, 0.0,   0.0f, 0.0, 1.0 
+	//};
 	unsigned int indices[] = {
 		1, 0, 2,
 		0, 2, 3
@@ -166,17 +152,25 @@ int main() {
 	*/
 	//it's just here for some unknown reason 
 	glEnableVertexAttribArray(0);
+
+	//Testing ground
+	int fragmentColorLocation = glGetUniformLocation(globalShaders.shaderProgram, "ourColor");
+
 	//Wireframe mode, this happened at rasterization stage.
-	glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	
 	while (!glfwWindowShouldClose(window))
 	{
 		//idhar input wala bhaijan
 		processInput(window);
 
+		float timeValue = glfwGetTime();
+		float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
+
 		//rendering wala yaha karna hai
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		globalShaders.use();
+		glUniform4f(fragmentColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(VAO);
 		//isko ase he chalne do ye adha samjh aya hai abhi
@@ -185,4 +179,14 @@ int main() {
 	}
 	glfwTerminate();
 	return 0;
+}
+void framebuffer_size_callback(GLFWwindow* window, int width, int height)
+{
+	glViewport(0, 0, width, height);
+}
+void processInput(GLFWwindow* window) {
+	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
+		//glfwSetWindowShouldClose(window, true);
+		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+	}
 }
