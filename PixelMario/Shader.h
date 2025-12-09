@@ -75,6 +75,17 @@ public:
 	void use() const{
 		glUseProgram(shaderProgram);
 	}
+	void setBool(const std::string &name, bool value) {
+		glUniform1i(glGetUniformLocation(shaderProgram, name.c_str()), value);
+	};
+	void setFloat(const std::string& name, float value) {
+		glUniform1i(glGetUniformLocation(shaderProgram, name.c_str()), value);
+
+	};
+	void setInt(const std::string& name, int value) {
+		glUniform1i(glGetUniformLocation(shaderProgram, name.c_str()), value);
+
+	};
 private:
 	const char* vertexShaderParsed;
 	const char* fragmentShaderParsed;

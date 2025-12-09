@@ -16,12 +16,18 @@
     <Filter Include="Shaders">
       <UniqueIdentifier>{3752cbf2-2419-4207-9cf0-ae07510bf97b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source Files\pch">
+      <UniqueIdentifier>{c253ad64-014a-48ea-8c2c-c35a9f370d0d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\opengl\source\glad\src\glad.c">
+    <ClCompile Include="pch.cpp">
+      <Filter>Source Files\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="glad.c">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -36,6 +42,12 @@
   <ItemGroup>
     <ClInclude Include="Shader.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stb_image.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Source Files\pch</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

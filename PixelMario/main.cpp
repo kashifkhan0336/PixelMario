@@ -6,6 +6,8 @@
 * Wireframe mode(done)
 */
 
+#define STB_IMAGE_IMPLEMENTATION
+#include "pch.h"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include "Shader.h"
@@ -14,8 +16,12 @@
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 void processInput(GLFWwindow* window);
+int horizontalAxis;
 int main() {
-	
+	//testing ground
+	unsigned int texture;
+	int width, height, nrChannels;
+
 	int totalAttributes;
 	/*
 	* Vertex data is stored in gpu memory
@@ -31,28 +37,30 @@ int main() {
 	//define Element buffer objec
 	unsigned int EBO;
 	//triangle coordinates on NDC plane
-	float vertices[] = {
-		//x,y,z
-		 	//NDC coordinates
-		//first triangle
-		-0.5, 0.5, 0.0, //b
-		-0.5,-0.5, 0.0, //a
-		0.5,-0.5,0.0, //c
-
-	//	//second triangle
-		0.5,0.5,0.0, //d
-		-0.5,0.5,0.0, //b
-		0.5,-0.5,0.0 //c
-	};
 	//float vertices[] = {
-	//	//position        //colors
-	//	-0.5, 0.5, 0.0,   1.0f, 0.0, 0.0,
-	//	-0.5, -0.5, 0.0,  0.0f, 1.0, 0.0,
-	//	0.5, -0.5, 0.0,   0.0f, 0.0, 1.0 
+	//	//x,y,z
+	//	 	//NDC coordinates
+	//	//first triangle
+	//	-0.5, 0.5, 0.0, //b
+	//	-0.5,-0.5, 0.0, //a
+	//	0.5,-0.5,0.0, //c
+
+	////	//second triangle
+	//	0.5,0.5,0.0, //d
+	//	-0.5,0.5,0.0, //b
+	//	0.5,-0.5,0.0 //c
 	//};
+	float vertices[] = {
+		//position        //colors        //texture coords
+		-0.5, 0.5, 0.0,   1.0f, 0.0, 0.0, 1.0, 1.0,
+		-0.5, -0.5, 0.0,  0.0f, 1.0, 0.0, 1.0, 0.0,
+		0.5, -0.5, 0.0,   0.0f, 0.0, 1.0, 0.0, 0.0,
+		0.5, 0.5, 0.0,    1.0f, 1.0, 0.0, 0.0, 0.1
+	};
+	//order to draw
 	unsigned int indices[] = {
-		1, 0, 2,
-		0, 2, 3
+		0, 1, 2, //
+		0, 3, 2
 	};
 	glfwInit();
 
@@ -73,6 +81,21 @@ int main() {
 		std::cout << "Failed to initialize GLAD" << std::endl;
 		return -1;
 	}
+	//Testing
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	unsigned char* data = stbi_load("assets/container.jpg", &width, &height, &nrChannels, 0);
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture";
+	}
+	stbi_image_free(data);
+
+
+
 
 	//Finalize shaders
 	Shader globalShaders{ "vertex.glsl", "fragment.glsl" };
@@ -140,7 +163,7 @@ int main() {
 		3, //Each vertex has 3 float
 		GL_FLOAT, //The datatype is float
 		GL_FALSE, //Don't normalize them
-		3 * sizeof(float), //The stride is of 12 bytes, next vertex starts right after these 3 floats
+		8 * sizeof(float), //total size of stride
 		(void*)0 //Start reading from the beginning of the buffer
 	);
 	/*
@@ -152,27 +175,29 @@ int main() {
 	*/
 	//it's just here for some unknown reason 
 	glEnableVertexAttribArray(0);
-
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
+	
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
 	//Testing ground
 	int fragmentColorLocation = glGetUniformLocation(globalShaders.shaderProgram, "ourColor");
-
-	//Wireframe mode, this happened at rasterization stage.
-	
+	//glUniform1f(glGetUniformLocation(globalShaders.shaderProgram, "Position"), 1.0);
+	horizontalAxis = glGetUniformLocation(globalShaders.shaderProgram, "horizontalAxis");
 	while (!glfwWindowShouldClose(window))
 	{
 		//idhar input wala bhaijan
 		processInput(window);
 
-		float timeValue = glfwGetTime();
-		float greenValue = (sin(timeValue) / 2.0f) + 0.5f;
 
 		//rendering wala yaha karna hai
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		globalShaders.use();
-		glUniform4f(fragmentColorLocation, 0.0f, greenValue, 0.0f, 1.0f);
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glBindTexture(GL_TEXTURE_2D, texture);
+		
 		glBindVertexArray(VAO);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		//isko ase he chalne do ye adha samjh aya hai abhi
 		glfwSwapBuffers(window);
 		glfwPollEvents();
@@ -187,6 +212,8 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 void processInput(GLFWwindow* window) {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
 		//glfwSetWindowShouldClose(window, true);
-		glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+		
+		
+
 	}
 }
