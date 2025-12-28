@@ -15,11 +15,12 @@
 
 
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+
 void processInput(GLFWwindow* window);
 int horizontalAxis;
 int main() {
 	//testing ground
-	unsigned int texture;
+
 	int width, height, nrChannels;
 
 	int totalAttributes;
@@ -50,21 +51,23 @@ int main() {
 	//	-0.5,0.5,0.0, //b
 	//	0.5,-0.5,0.0 //c
 	//};
+	
 	float vertices[] = {
-		//position        //colors        //texture coords
-		-0.5, 0.5, 0.0,   1.0f, 0.0, 0.0, 1.0, 1.0,
-		-0.5, -0.5, 0.0,  0.0f, 1.0, 0.0, 1.0, 0.0,
-		0.5, -0.5, 0.0,   0.0f, 0.0, 1.0, 0.0, 0.0,
-		0.5, 0.5, 0.0,    1.0f, 1.0, 0.0, 0.0, 0.1
+		// positions          // colors           // texture coords
+		 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
+		 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
+		-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // bottom left
+		-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
 	};
 	//order to draw
 	unsigned int indices[] = {
 		0, 1, 2, //
 		0, 3, 2
 	};
+	
+
+#pragma region OpenglInit
 	glfwInit();
-
-
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
@@ -81,11 +84,26 @@ int main() {
 		std::cout << "Failed to initialize GLAD" << std::endl;
 		return -1;
 	}
+
+#pragma endregion
+
+	
 	//Testing
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
+	GLuint texture1, texture2;
+	glGenTextures(1, &texture1);
+	
+
+	//bind texture1 to GL_TEXTURE_2D
+	glBindTexture(GL_TEXTURE_2D, texture1);
+
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	unsigned char* data = stbi_load("assets/container.jpg", &width, &height, &nrChannels, 0);
 	if (data) {
+		//upload image data to texture1 through useless GL_TEXTURE_2D
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 		glGenerateMipmap(GL_TEXTURE_2D);
 	}
@@ -94,7 +112,26 @@ int main() {
 	}
 	stbi_image_free(data);
 
+	//texture 2
+	glGenTextures(1, &texture2);
+	glBindTexture(GL_TEXTURE_2D, texture2);
 
+
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	stbi_set_flip_vertically_on_load(true);
+
+	data = stbi_load("assets/awesomeface.png", &width, &height, &nrChannels, 0);
+	if (data) {
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+		glGenerateMipmap(GL_TEXTURE_2D);
+	}
+	else {
+		std::cout << "Failed to load texture";
+	}
+	stbi_image_free(data);
 
 
 	//Finalize shaders
@@ -194,8 +231,12 @@ int main() {
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
 		globalShaders.use();
-		glBindTexture(GL_TEXTURE_2D, texture);
-		
+		glUniform1i(glGetUniformLocation(globalShaders.shaderProgram, "texture1"), 0);
+		glUniform1i(glGetUniformLocation(globalShaders.shaderProgram, "texture2"), 1);
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, texture1);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, texture2);
 		glBindVertexArray(VAO);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		//isko ase he chalne do ye adha samjh aya hai abhi
@@ -211,9 +252,7 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height)
 }
 void processInput(GLFWwindow* window) {
 	if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
-		//glfwSetWindowShouldClose(window, true);
-		
-		
+		//glfwSetWindowShouldClose(window, true);		
 
 	}
 }

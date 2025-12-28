@@ -3,5 +3,4 @@
 C:\Users\Doctor\source\repos\PixelMario\PixelMario\Shader.h(82,66): warning C4244: 'argument': conversion from 'float' to 'GLint', possible loss of data
   (compiling source file 'main.cpp')
   
-C:\Users\Doctor\source\repos\PixelMario\PixelMario\main.cpp(58,42): warning C4305: 'initializing': truncation from 'double' to 'float'
   PixelMario.vcxproj -> C:\Users\Doctor\source\repos\PixelMario\x64\Debug\PixelMario.exe

@@ -9,7 +9,7 @@ out vec2 TexCoord;
 uniform float horizontalAxis;
                              
 void main(){
-	gl_Position = vec4(aPos.x+ horizontalAxis, aPos.y, aPos.z, 1.0);
+	gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
 	ourColor = aPos;
 	TexCoord = aTexCoord;
 }
