@@ -21,23 +21,21 @@ public:
 		fShaderFile.exceptions(std::ifstream::badbit | std::ifstream::failbit);
 		
 		try {
-			std::cout << "1";
+			
 			vShaderFile.open(vertexPath);
 			fShaderFile.open(fragmentPath);
-			std::cout << "2";
+
 			std::stringstream vShaderStream, fShaderStream;
 
 			vShaderStream << vShaderFile.rdbuf();
 			fShaderStream << fShaderFile.rdbuf();
-			std::cout << "3";
+
 			vShaderFile.close();
 			fShaderFile.close();
-			std::cout << "4";
+
 			vShaderCode = vShaderStream.str();
 			fShaderCode = fShaderStream.str();
-			std::cout << "5";
-			std::cout << vShaderCode << std::endl;
-			std::cout << fShaderCode << std::endl;
+
 			vertexShaderParsed = vShaderCode.c_str();
 			fragmentShaderParsed = fShaderCode.c_str();
 		}

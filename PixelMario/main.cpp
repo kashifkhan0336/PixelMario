@@ -18,6 +18,17 @@ void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
 int horizontalAxis;
+void APIENTRY glDebugCallback(
+	GLenum source,
+	GLenum type,
+	GLuint id,
+	GLenum severity,
+	GLsizei length,
+	const GLchar* message,
+	const void* userParam)
+{
+	std::cerr << "GL DEBUG: " << message << std::endl;
+}
 int main() {
 	//testing ground
 
@@ -71,6 +82,7 @@ int main() {
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+	glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
 	GLFWwindow* window = glfwCreateWindow(800, 600, "OpenGL", NULL, NULL);
 	if (window == NULL) {
 		std::cout << "Failed to create window" << std::endl;
@@ -84,6 +96,16 @@ int main() {
 		std::cout << "Failed to initialize GLAD" << std::endl;
 		return -1;
 	}
+
+	if (GLAD_GL_KHR_debug) {
+		std::cout << "GL_KHR_debug extension loaded!\n";
+		glEnable(GL_DEBUG_OUTPUT);
+
+
+		glDebugMessageCallback(glDebugCallback, NULL);
+	}
+	unsigned int buffer;
+	glGenBuffers(-1, &buffer);
 
 #pragma endregion
 
