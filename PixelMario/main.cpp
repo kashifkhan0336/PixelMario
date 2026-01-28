@@ -8,7 +8,6 @@
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "pch.h"
-#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -158,64 +157,17 @@ int main() {
 	_vertexAttribs.emplace(2,
 		vertexAttrib{ 2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float),(void*)(6 * sizeof(float)) });
 
-	//oop testing
-
-
-
-	//Testing
-	//GLuint texture1, texture2;
-	//glGenTextures(1, &texture1);
-	//
-
-	////bind texture1 to GL_TEXTURE_2D
-	//glBindTexture(GL_TEXTURE_2D, texture1);
-
-
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	//unsigned char* data = stbi_load("assets/container.jpg", &width, &height, &nrChannels, 0);
-	//if (data) {
-	//	//upload image data to texture1 through useless GL_TEXTURE_2D
-	//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-	//	glGenerateMipmap(GL_TEXTURE_2D);
-	//}
-	//else {
-	//	std::cout << "Failed to load texture";
-	//}
-	//stbi_image_free(data);
-
-	////texture 2
-	//glGenTextures(1, &texture2);
-	//glBindTexture(GL_TEXTURE_2D, texture2);
-
-
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	//stbi_set_flip_vertically_on_load(true);
-
-	//data = stbi_load("assets/awesomeface.png", &width, &height, &nrChannels, 0);
-	//if (data) {
-	//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-	//	glGenerateMipmap(GL_TEXTURE_2D);
-	//}
-	//else {
-	//	std::cout << "Failed to load texture";
-	//}
-	//stbi_image_free(data);
-
 	//Finalize shaders
 	Shader globalShaders{ "vertex.glsl", "fragment.glsl" };
 
 
 	Renderer renderer{};
 	Mesh mesh{ _vertices, _indices, _vertexAttribs };
-	Entity rect{ mesh };
-	renderer.render(rect);
-	
+	Material mat{ "assets/awesomeface.png" };
+	Entity rect{ mesh, mat };
+
+	renderer.bind(rect);
+
 	//Testing ground
 	globalShaders.use();
 	//globalShaders.setInt("texture1", 0);
@@ -253,9 +205,7 @@ int main() {
 			glm::value_ptr(transformationMatrix) //covert glm's matrix for gl
 		);
 		//render the object
-		renderer.bind();
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
-
+		renderer.draw(rect);
 		/* second object */
 		//reset transformation matrix to identity matrix
 		transformationMatrix = glm::mat4(1.0f);
@@ -277,8 +227,7 @@ int main() {
 			glm::value_ptr(transformationMatrix) //covert glm's matrix for gl
 		);
 		//render the object
-		renderer.bind();
-		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		renderer.draw(rect);
 
 		//isko ase he chalne do ye adha samjh aya hai abhi
 		glfwSwapBuffers(window);

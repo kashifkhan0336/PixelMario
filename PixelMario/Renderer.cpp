@@ -10,7 +10,7 @@ void Renderer::bind() const {
 	glBindVertexArray(VAO);
 }
 
-void Renderer::render(Entity& entity)
+void Renderer::bind(Entity& entity)
 {
 	for (const auto& [index, attrib] : entity.getMesh().m_vertexAttribs) {
 		std::cout << index;
@@ -24,5 +24,17 @@ void Renderer::render(Entity& entity)
 		);
 		glEnableVertexAttribArray(attrib.index);
 	}
+}
+
+void Renderer::render(Entity& entity)
+{
 	//entity.getMesh().m_vertexAttribs;
 }
+
+void Renderer::draw(Entity& entity) const
+{
+	glBindTexture(GL_TEXTURE_2D, entity.getMaterial().getTexture());
+	glBindVertexArray(VAO);
+	glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+}
+	
