@@ -66,6 +66,10 @@ public:
 		checkCompileErrors(shaderProgram, CompileType::PROGRAM);
 
 		glUseProgram(shaderProgram);
+		glValidateProgram(shaderProgram);
+		GLint ok;
+		glGetProgramiv(shaderProgram, GL_VALIDATE_STATUS, &ok);
+		std::cout << ok;
 		//std::cout << "SUCCESS::SHADER::VERTEX::COMPILATION_COMPLETED\n" << std::endl;
 		glDeleteShader(vertexShader);
 		glDeleteShader(fragmentShader);
@@ -98,7 +102,7 @@ private:
 			//we can check it with glGetShaderiv
 			glGetShaderiv(object, GL_COMPILE_STATUS, &success);
 			if (!success) {
-				//if compilation fails retieve the error message
+				//if compilation fails retieve the error message8i\k
 				glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
 				std::cout << "ERROR::SHADER::COMPILATION_FAILED\n" << infoLog << std::endl;
 			}

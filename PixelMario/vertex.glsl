@@ -5,11 +5,10 @@ layout (location = 2) in vec2 aTexCoord;
 
 out vec3 ourColor;
 out vec2 TexCoord;
-//from shader's excersize
-uniform float horizontalAxis;
-                             
+
+uniform mat4 transformation;                             
 void main(){
-	gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);
+	gl_Position = transformation * vec4(aPos.x, aPos.y, aPos.z, 1.0);
 	ourColor = aPos;
 	TexCoord = aTexCoord;
 }

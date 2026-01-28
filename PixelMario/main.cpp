@@ -10,14 +10,19 @@
 #include "pch.h"
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include "Shader.h"
 #include <iostream>
-
-
+#include "Entity.h"
+#include "Mesh.h"
+#include "Renderer.h";
+#include <vector>
 void framebuffer_size_callback(GLFWwindow* window, int width, int height);
 
 void processInput(GLFWwindow* window);
-int horizontalAxis;
+
 void APIENTRY glDebugCallback(
 	GLenum source,
 	GLenum type,
@@ -29,25 +34,61 @@ void APIENTRY glDebugCallback(
 {
 	std::cerr << "GL DEBUG: " << message << std::endl;
 }
+//identity matrix 4x4
+static glm::mat4 transformationMatrix = glm::mat4(1.0f);
+unsigned int VBO;
+unsigned int EBO;
+const std::vector<float> _vertices = {
+	// positions          // colors           // texture coords
+	 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
+	 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
+	-0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // bottom left
+	-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
+};
+//order to draw
+const std::vector<unsigned int> _indices = {
+	0, 1, 2, //
+	0, 3, 2
+};
+static const void test() {
+
+	glGenBuffers(1, &EBO);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(_indices), _indices.data(), GL_STATIC_DRAW);
+
+	//generate buffer id for vbo
+	glGenBuffers(1, &VBO);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(_vertices), _vertices.data(), GL_STATIC_DRAW);
+
+	glVertexAttribPointer(
+		0, //The data goes to vertex attribute location 0, remeber the layout(location=0)
+		3, //Each vertex has 3 float
+		GL_FLOAT, //The datatype is float
+		GL_FALSE, //Don't normalize them
+		8 * sizeof(float), //total size of stride
+		(void*)0 //Start reading from the beginning of the buffer
+	);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+	glEnableVertexAttribArray(1);
+
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+	glEnableVertexAttribArray(2);
+}
 int main() {
 	//testing ground
+
+	
+
+	//vec = trans * vec;
+	//std::cout << vec.x << "," << vec.y << "," << vec.z << std::endl;
 
 	int width, height, nrChannels;
 
 	int totalAttributes;
-	/*
-	* Vertex data is stored in gpu memory
-	* We can manage this memory with VBO
-	* VBO can store large number of vertices in gpu memory
-	* Once the vertices data is in gpu memory the vertex shader has instant access
-	* to those vertices making it faster
-	*/
-	//define Vertex buffer object
-	unsigned int VBO;
-	//define Vertex array object
-	unsigned int VAO;
-	//define Element buffer objec
-	unsigned int EBO;
+
+
 	//triangle coordinates on NDC plane
 	//float vertices[] = {
 	//	//x,y,z
@@ -63,7 +104,8 @@ int main() {
 	//	0.5,-0.5,0.0 //c
 	//};
 	
-	float vertices[] = {
+
+	const float vertices[] = {
 		// positions          // colors           // texture coords
 		 0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
 		 0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
@@ -71,11 +113,10 @@ int main() {
 		-0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
 	};
 	//order to draw
-	unsigned int indices[] = {
+	const unsigned int indices[] = {
 		0, 1, 2, //
 		0, 3, 2
 	};
-	
 
 #pragma region OpenglInit
 	glfwInit();
@@ -90,7 +131,7 @@ int main() {
 		return -1;
 	}
 	glfwMakeContextCurrent(window);
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
++	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
 	{
 		std::cout << "Failed to initialize GLAD" << std::endl;
@@ -104,163 +145,141 @@ int main() {
 
 		glDebugMessageCallback(glDebugCallback, NULL);
 	}
-	unsigned int buffer;
-	glGenBuffers(-1, &buffer);
 
 #pragma endregion
 
-	
+
+
+	std::unordered_map<int, vertexAttrib> _vertexAttribs;
+	_vertexAttribs.emplace(0,
+		vertexAttrib{ 0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),(void*)0 });
+	_vertexAttribs.emplace(1,
+		vertexAttrib{ 1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float),(void*)(3 * sizeof(float)) });
+	_vertexAttribs.emplace(2,
+		vertexAttrib{ 2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float),(void*)(6 * sizeof(float)) });
+
+	//oop testing
+
+
+
 	//Testing
-	GLuint texture1, texture2;
-	glGenTextures(1, &texture1);
-	
+	//GLuint texture1, texture2;
+	//glGenTextures(1, &texture1);
+	//
 
-	//bind texture1 to GL_TEXTURE_2D
-	glBindTexture(GL_TEXTURE_2D, texture1);
-
-
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	unsigned char* data = stbi_load("assets/container.jpg", &width, &height, &nrChannels, 0);
-	if (data) {
-		//upload image data to texture1 through useless GL_TEXTURE_2D
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else {
-		std::cout << "Failed to load texture";
-	}
-	stbi_image_free(data);
-
-	//texture 2
-	glGenTextures(1, &texture2);
-	glBindTexture(GL_TEXTURE_2D, texture2);
+	////bind texture1 to GL_TEXTURE_2D
+	//glBindTexture(GL_TEXTURE_2D, texture1);
 
 
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	stbi_set_flip_vertically_on_load(true);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	//unsigned char* data = stbi_load("assets/container.jpg", &width, &height, &nrChannels, 0);
+	//if (data) {
+	//	//upload image data to texture1 through useless GL_TEXTURE_2D
+	//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+	//	glGenerateMipmap(GL_TEXTURE_2D);
+	//}
+	//else {
+	//	std::cout << "Failed to load texture";
+	//}
+	//stbi_image_free(data);
 
-	data = stbi_load("assets/awesomeface.png", &width, &height, &nrChannels, 0);
-	if (data) {
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		glGenerateMipmap(GL_TEXTURE_2D);
-	}
-	else {
-		std::cout << "Failed to load texture";
-	}
-	stbi_image_free(data);
+	////texture 2
+	//glGenTextures(1, &texture2);
+	//glBindTexture(GL_TEXTURE_2D, texture2);
 
+
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+	//glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	//stbi_set_flip_vertically_on_load(true);
+
+	//data = stbi_load("assets/awesomeface.png", &width, &height, &nrChannels, 0);
+	//if (data) {
+	//	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	//	glGenerateMipmap(GL_TEXTURE_2D);
+	//}
+	//else {
+	//	std::cout << "Failed to load texture";
+	//}
+	//stbi_image_free(data);
 
 	//Finalize shaders
 	Shader globalShaders{ "vertex.glsl", "fragment.glsl" };
 
-	glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &totalAttributes);
-	std::cout << "Maximum number of vertex attributes supported: " << totalAttributes << std::endl;
 
-	//generate buffer id for VAO
-	glGenVertexArrays(1, &VAO);
-	glBindVertexArray(VAO);
-
-
-	glGenBuffers(1, &EBO);
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-	//generate buffer id for vbo
-	glGenBuffers(1, &VBO);
-
-
-	//vbo buffer type is GL_ARRAY_BUFFER
-	//bind vbo to GL_ARRAY_BUFFER using glBindBuffer
-	glBindBuffer(
-
-		GL_ARRAY_BUFFER, //the current active slot for vertex data
-		VBO //vertex buffer object
-	);
-
-	//remember currently bound buffer is VBO
-	//copy vertex data into buffer memory using glBufferData
-	/*
-		GL_STREAM_DRAW: the data is set only once and used by the GPU at most a few times.
-		GL_STATIC_DRAW: the data is set only once and used many times.
-		GL_DYNAMIC_DRAW: the data is changed a lot and used many times.
-	*/
-	//after glBufferData the gpu now has it's own fast copy of vertices
-	glBufferData(
-		GL_ARRAY_BUFFER,
-		sizeof(vertices),
-		vertices,
-		GL_STATIC_DRAW
-	);
-
-
-	/*
-	* now let's tell the opengl how it should interpret the vertex data in memory
-	* and how it should connect the vertex data to the vertex shader attributes
-	* let me warn you this is alien level shit and confusing as fook
-	* please keep writing comments even the smallist detail
-	*/
-
-
-	/*
-	* So our vertex buffer data is formatted as follow
-	* The position data is stored as 32bit (4 byte)
-	* Each position is composed of 3 of those values
-	* There is no space or values between each set of 3 values(x,y,z).
-	* The values are tightly packed in the array.
-	* The first value in the data is at beginning of the buffer
-	*/
-
-	//we can tell OpenGL how it should interpret the vertex data (per vertex attribute) using glVertexAttribPointer
-	glVertexAttribPointer(
-		0, //The data goes to vertex attribute location 0, remeber the layout(location=0)
-		3, //Each vertex has 3 float
-		GL_FLOAT, //The datatype is float
-		GL_FALSE, //Don't normalize them
-		8 * sizeof(float), //total size of stride
-		(void*)0 //Start reading from the beginning of the buffer
-	);
-	/*
-	* now opengl understands like this
-	* each stride is 12 bytes remember
-	* bytes 0-11  -> vertex 1 position -> send to location 0 -> becomes aPos
-	* bytes 12-23 -> vertex 2 position -> send to location 0 -> becomes aPos
-	* bytes 24-35 -> vertex 3 position -> send to location 0 -> becomes aPos
-	*/
-	//it's just here for some unknown reason 
-	glEnableVertexAttribArray(0);
-	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-	glEnableVertexAttribArray(1);
+	Renderer renderer{};
+	Mesh mesh{ _vertices, _indices, _vertexAttribs };
+	Entity rect{ mesh };
+	renderer.render(rect);
 	
-	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-	glEnableVertexAttribArray(2);
 	//Testing ground
-	int fragmentColorLocation = glGetUniformLocation(globalShaders.shaderProgram, "ourColor");
-	//glUniform1f(glGetUniformLocation(globalShaders.shaderProgram, "Position"), 1.0);
-	horizontalAxis = glGetUniformLocation(globalShaders.shaderProgram, "horizontalAxis");
+	globalShaders.use();
+	//globalShaders.setInt("texture1", 0);
+	//globalShaders.setInt("texture2", 1);
 	while (!glfwWindowShouldClose(window))
 	{
 		//idhar input wala bhaijan
 		processInput(window);
 
 
-		//rendering wala yaha karna hai
 		glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
-		globalShaders.use();
-		glUniform1i(glGetUniformLocation(globalShaders.shaderProgram, "texture1"), 0);
-		glUniform1i(glGetUniformLocation(globalShaders.shaderProgram, "texture2"), 1);
-		glActiveTexture(GL_TEXTURE0);
-		glBindTexture(GL_TEXTURE_2D, texture1);
-		glActiveTexture(GL_TEXTURE1);
-		glBindTexture(GL_TEXTURE_2D, texture2);
-		glBindVertexArray(VAO);
+		//glActiveTexture(GL_TEXTURE0);
+		//glBindTexture(GL_TEXTURE_2D, texture1);
+		//glActiveTexture(GL_TEXTURE1);
+		//glBindTexture(GL_TEXTURE_2D, texture2);
+
+		/* first object */
+		//reset transformation matrix to identity matrix
+		transformationMatrix = glm::mat4(1.0f);
+		//apply translate transformation
+		transformationMatrix = glm::translate(
+			transformationMatrix, 
+			glm::vec3(-0.5, -0.5, 0.0)
+		);
+		//apply rotate transformation
+		transformationMatrix = glm::rotate(transformationMatrix, 
+			(float)sin(glfwGetTime()), 
+			glm::vec3(0.0, 0.0, 1.0)
+		);
+		//send transformation matrix to vertex shader as uniform
+		glUniformMatrix4fv(glGetUniformLocation(globalShaders.shaderProgram, "transformation"),
+			1, //Number of matrices
+			GL_FALSE, // Transpose?
+			glm::value_ptr(transformationMatrix) //covert glm's matrix for gl
+		);
+		//render the object
+		renderer.bind();
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
+		/* second object */
+		//reset transformation matrix to identity matrix
+		transformationMatrix = glm::mat4(1.0f);
+		//apply translate transformation
+		float scaleAmount = (float)sin(glfwGetTime());
+		transformationMatrix = glm::scale(
+			transformationMatrix,
+			glm::vec3(scaleAmount, scaleAmount, scaleAmount)
+		);
+		//apply rotate transformation
+		/*transformationMatrix = glm::rotate(transformationMatrix,
+			(float)glfwGetTime(),
+			glm::vec3(0.0, 0.0, 1.0)
+		);*/
+		//send transformation matrix to vertex shader as uniform
+		glUniformMatrix4fv(glGetUniformLocation(globalShaders.shaderProgram, "transformation"),
+			1, //Number of matrices
+			GL_FALSE, // Transpose?
+			glm::value_ptr(transformationMatrix) //covert glm's matrix for gl
+		);
+		//render the object
+		renderer.bind();
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+
 		//isko ase he chalne do ye adha samjh aya hai abhi
 		glfwSwapBuffers(window);
 		glfwPollEvents();
